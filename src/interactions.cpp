@@ -37,8 +37,11 @@ namespace Discord::Interactions {
         String json((char*)0);
         json.reserve(1024);
         serializeJson(doc, json);
+        // [FIX] ESP32 core 3.x: HTTPS cần client bảo mật có setInsecure() (hoặc chứng chỉ)
+        WiFiClientSecure secureClient;
+        secureClient.setInsecure();
         HTTPClient _http;
-        _http.begin(url, nullptr);
+        _http.begin(secureClient, url);
         StaticJsonDocument<512> response;
         if (sendRest<512>(_http, "POST", url, json, botToken, &response)) {
             uint64_t idString = response["id"];
@@ -67,8 +70,11 @@ namespace Discord::Interactions {
         String json((char*)0);
         json.reserve(1024);
         serializeJson(doc, json);
+        // [FIX] ESP32 core 3.x: HTTPS cần client bảo mật có setInsecure() (hoặc chứng chỉ)
+        WiFiClientSecure secureClient;
+        secureClient.setInsecure();
         HTTPClient _http;
-        _http.begin(url, nullptr);
+        _http.begin(secureClient, url);
         StaticJsonDocument<512> response;
         if (sendRest<512>(_http, "POST", url, json, botToken, &response)) {
             uint64_t idString = response["id"];
@@ -84,12 +90,15 @@ namespace Discord::Interactions {
     }
 
     bool deleteGlobalCommand(uint64_t applicationId, const String& commandId, const char* botToken) {
+        // [FIX] ESP32 core 3.x: HTTPS cần client bảo mật có setInsecure() (hoặc chứng chỉ)
+        WiFiClientSecure secureClient;
+        secureClient.setInsecure();
         HTTPClient _http;
         String url(DISCORD_HOST DISCORD_API_URI "/applications/");
         url += applicationId;
         url += "/commands/";
         url += commandId;
-        _http.begin(url);
+        _http.begin(secureClient, url);
 
         bool result = sendRest(_http, "DELETE", url, "", botToken);
         _http.end();
@@ -98,6 +107,9 @@ namespace Discord::Interactions {
 
     bool deleteGuildCommand(
         uint64_t applicationId, const char* guildId, const String& commandId, const char* botToken) {
+        // [FIX] ESP32 core 3.x: HTTPS cần client bảo mật có setInsecure() (hoặc chứng chỉ)
+        WiFiClientSecure secureClient;
+        secureClient.setInsecure();
         HTTPClient _http;
         String url(DISCORD_HOST DISCORD_API_URI "/applications/");
         url += applicationId;
@@ -105,7 +117,7 @@ namespace Discord::Interactions {
         url += guildId;
         url += "/commands/";
         url += commandId;
-        _http.begin(url);
+        _http.begin(secureClient, url);
 
         bool result = sendRest(_http, "DELETE", url, "", botToken);
         _http.end();
