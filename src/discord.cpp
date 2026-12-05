@@ -30,7 +30,10 @@ namespace Discord {
     }
 
     void Bot::login(unsigned int intents) {
-        _https.begin(DISCORD_HOST, nullptr);
+        // [FIX] ESP32 core 3.x: HTTPClient HTTPS bắt buộc phải có chứng chỉ hoặc setInsecure(),
+        // nếu không sẽ trả về lỗi -1 (connection refused).
+        _httpsClient.setInsecure();
+        _https.begin(_httpsClient, DISCORD_HOST);
         //Establish a connection with the Gateway after fetching and caching a WSS URL using the Get Gateway endpoint.
         if (_gatewayURL.isEmpty()) {
             StaticJsonDocument<64> doc;
