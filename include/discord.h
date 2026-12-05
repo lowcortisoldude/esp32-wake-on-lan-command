@@ -20,6 +20,7 @@
 #include <Arduino.h>
 #include <ArduinoJson.h>
 #include <HTTPClient.h>
+#include <WiFiClientSecure.h>
 #include <WebSocketsClient.h>
 
 #ifndef _DISCORD_ESP32A_H_
@@ -260,6 +261,7 @@ namespace Discord {
         bool sendWS(const char* payload, size_t length);
 
         SemaphoreHandle_t _httpsMtx;
+        WiFiClientSecure _httpsClient;   // [FIX] client TLS (setInsecure) cho HTTPClient
         HTTPClient _https;
         WebSocketsClient _socket;
         EventCallback _outerCallback;
